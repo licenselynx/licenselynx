@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 from src.load.merge_data import (
-    read_data, write_data, main, _build_maps_from_dir, read_org_data, merge_data_to_paths, normalize_license_name
+    read_data, write_data, main, _build_maps_from_dir, read_org_data, merge_data_to_paths, normalize_license_name,
+    read_lookup_cases,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -454,6 +455,23 @@ def test_merge_keeps_stable_and_risky_scopes_separate(tmp_path):
     result = read_data(str(tmp_path))
     assert result["stableMap"]["shared"] == stable
     assert result["riskyMap"]["shared"] == risky
+
+
+def test_lookup_cases_keep_original_spellings_and_stable_precedence(tmp_path):
+    stable = {"id": "License-A", "src": "spdx"}
+    risky = {"id": "License-B", "src": "scancode-licensedb"}
+    org = {"id": "Org-License", "src": "acme"}
+    org_dir = tmp_path / "orgs" / "acme"
+    org_dir.mkdir(parents=True)
+    (tmp_path / "License-A.json").write_text(json.dumps({"canonical": stable, "aliases": {"custom": ["Shared"]}}))
+    (tmp_path / "License-B.json").write_text(json.dumps({"canonical": risky, "risky": ["SHARED", "Risky Alias"]}))
+    (org_dir / "Org-License.json").write_text(json.dumps({"canonical": org, "risky": ["Org Alias"]}))
+
+    assert read_lookup_cases(str(tmp_path)) == {
+        "stableMap": {"License-A": stable, "License-B": risky, "Shared": stable},
+        "riskyMap": {"SHARED": stable, "Risky Alias": risky},
+        "acme": {"Org-License": org, "Org Alias": org},
+    }
 
 
 def test_merge_rejects_org_stable_risky_collision(tmp_path):

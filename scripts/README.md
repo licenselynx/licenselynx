@@ -69,8 +69,7 @@ To always get the most recent version, use ``/json/latest/mapping.json``.
 
 ## Options
 
-The script ``merge_data.py`` has one option, ```--output/-o```, where the output path and file name are specified.
-The file must end with ```.json```.
+`merge_data.py` writes merged JSON with `--output` (`-o`) or test cases with original spellings with `--lookup-cases`.
 
 The script ``generate_api_files.py`` has two options.
 First option is ``--input/-i``, which takes the merged data file from ``merge_data.py``.
