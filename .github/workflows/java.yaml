@@ -36,12 +36,13 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - name: Run automated tests
+        shell: bash
         run: |
           mkdir _support
           python3 scripts/src/load/merge_data.py -o _support/merged_data.build.json
           ls -l _support || true
           cd java
-          ./gradlew -Plicenselynx.datafile=../_support/merged_data.build.json ${GRADLE_ARGUMENTS} clean build jacocoTestReport publishAllPublicationsToStagingDeployRepository | tee job.log
+          ./gradlew -Plicenselynx.datafile=../_support/merged_data.build.json clean build jacocoTestReport publishAllPublicationsToStagingDeployRepository | tee job.log
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
