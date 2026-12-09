@@ -3,12 +3,31 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 from licenselynx import LicenseLynx, Organization
 
-SPEC = json.loads((Path(__file__).resolve().parents[2] / "fixtures" / "normalization.json").read_text("utf-8"))
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SPEC = json.loads((REPO_ROOT / "fixtures" / "normalization.json").read_text("utf-8"))
+
+
+@pytest.mark.smoke
+def test_all_source_mappings(tmp_path):
+    cases_file = tmp_path / "lookup_cases.json"
+    subprocess.run([sys.executable, REPO_ROOT / "scripts/src/load/merge_data.py", "--lookup-cases", cases_file], check=True)
+    cases = json.loads(cases_file.read_text("utf-8"))
+    assert cases["stableMap"]
+
+    for scope, entries in cases.items():
+        risky = scope == "riskyMap"
+        org = None if scope in ("stableMap", "riskyMap") else Organization(scope)
+        for alias, expected in entries.items():
+            result = LicenseLynx.map(alias, risky=risky, org=org)
+            assert result is not None, f"{scope}: {alias!r}"
+            assert (result.id, result.src) == (expected["id"], expected["src"]), f"{scope}: {alias!r}"
 
 
 @pytest.mark.smoke

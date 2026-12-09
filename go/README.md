@@ -84,6 +84,14 @@ In order to run pre-flight checks locally before passing to CI, you can run the 
 2. Run go static checks: `go vet ./go/...`
 3. Execute the test suite: `go test -race ./go/...`
 
+To check the compiled library against every original alias spelling:
+
+```shell
+mkdir -p _support
+python3 scripts/src/load/merge_data.py --lookup-cases _support/lookup_cases.json
+go test -tags=integration -race ./go/...
+```
+
 ## License
 
 This project is licensed under the [BSD 3-Clause "New" or "Revised" License](../LICENSE) (SPDX-License-Identifier: BSD-3-Clause).

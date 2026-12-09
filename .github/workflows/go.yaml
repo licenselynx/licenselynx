@@ -73,6 +73,10 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go-version }}
+      - name: Generate lookup cases for integration tests
+        run: |
+          mkdir -p _support
+          python3 scripts/src/load/merge_data.py --lookup-cases ./_support/lookup_cases.json
       - name: Run go vet
         run: |
           go vet ./go/...
@@ -80,11 +84,11 @@ jobs:
       - name: Run tests with coverage
         if: matrix.go-version == '1.26'
         run: |
-          go test -coverprofile=go/coverage.out ./go/...
+          go test -tags=integration -coverprofile=go/coverage.out ./go/...
       - name: Run tests
         if: matrix.go-version != '1.26'
         run: |
-          go test -race ./go/...
+          go test -tags=integration -race ./go/...
       - name: Upload coverage to Codecov
         if: matrix.go-version == '1.26'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

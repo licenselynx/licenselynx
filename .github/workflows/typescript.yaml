@@ -5,6 +5,7 @@ on:
       - main
     paths:
       - typescript/**
+      - data/**
       - fixtures/**
       - scripts/src/load/merge_data.py
       - .github/workflows/typescript.yaml
@@ -14,6 +15,7 @@ on:
       - main
     paths:
       - typescript/**
+      - data/**
       - fixtures/**
       - scripts/src/load/merge_data.py
       - .github/workflows/typescript.yaml

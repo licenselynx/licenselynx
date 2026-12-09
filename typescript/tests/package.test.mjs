@@ -5,14 +5,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { pathToFileURL } from 'node:url';
 
 const root = process.cwd();
 
-test('packed package installs and exposes the library', async () => {
+test('packed package resolves every source mapping', async () => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'licenselynx-package-'));
 
     try {
@@ -32,12 +32,20 @@ test('packed package installs and exposes the library', async () => {
             stdio: 'inherit',
         });
 
-        // Check if the license data is available
-        const licenses = await import(pathToFileURL(path.join(root, 'dist', 'resources', 'merged_data.json')).href);
-        assert.ok(licenses.stableMap);
+        const casesPath = path.join(directory, 'lookup_cases.json');
+        execFileSync('python3', ['../scripts/src/load/merge_data.py', '--lookup-cases', casesPath], { cwd: root });
+        const cases = JSON.parse(await fs.readFile(casesPath, 'utf8'));
+        assert.ok(Object.keys(cases.stableMap).length > 0);
 
-        const modulePath = path.join(directory, 'node_modules', '@licenselynx', 'licenselynx', 'dist', 'index.js');
-        const { map } = await import(pathToFileURL(modulePath).href);
+        const { map } = createRequire(packageJson)('@licenselynx/licenselynx');
+        for (const [scope, entries] of Object.entries(cases)) {
+            const risky = scope === 'riskyMap';
+            const org = scope === 'stableMap' || risky ? undefined : scope;
+            for (const [alias, { id, src }] of Object.entries(entries)) {
+                assert.deepEqual(map(alias, risky, org), { id, src }, `${scope}: ${alias}`);
+            }
+        }
+
         const result = map('0BSD');
 
         assert.equal(result.id, '0BSD');
