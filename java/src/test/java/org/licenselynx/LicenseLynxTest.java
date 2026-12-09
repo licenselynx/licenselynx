@@ -10,14 +10,11 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 
 /**
  * Test class for LicenseLynx.
  */
-@ExtendWith(MockitoExtension.class)
 public class LicenseLynxTest
 {
     private static final String CANONICAL_ID_SPDX = "testCanonicalSpdx";

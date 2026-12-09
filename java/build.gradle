@@ -64,8 +64,6 @@ project.gradle.taskGraph.whenReady { taskGraph ->
  */
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.14.4'
-    testImplementation 'org.mockito:mockito-core:3.+'
-    testImplementation 'org.mockito:mockito-junit-jupiter:3.+'
     testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.14.4'
     testImplementation 'com.google.code.gson:gson:2.11.0'
 
