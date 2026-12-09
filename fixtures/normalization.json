@@ -80,6 +80,6 @@
     { "name": "mixed-case organization alias", "input": "SIEMENS INNER SOURCE LICENSE V1.5", "org": "siemens", "id": "SISL-1.5", "src": "siemens" },
     { "name": "risky does not enable organization", "input": "SIEMENS INNER SOURCE LICENSE V1.5", "risky": true, "id": null },
     { "name": "organization does not enable risky", "input": "LIBPNG LICENSE V2", "org": "siemens", "id": null },
-    { "name": "stable wins over risky casing variant", "input": "Nokia Qt LGPL Exception 1.1", "risky": true, "id": "Nokia-Qt-exception-1.1", "src": "spdx" }
+    { "name": "legacy Nokia exception name", "input": "NOKIA QT LGPL EXCEPTION V1.1", "id": "Qt-LGPL-exception-1.1", "src": "spdx" }
   ]
 }

@@ -5,14 +5,22 @@
     },
     "aliases": {
         "spdx": [
+            "Nokia Qt LGPL exception 1.1",
+            "Nokia-Qt-exception-1.1",
             "Qt LGPL exception 1.1"
         ],
         "custom": [],
         "scancodeLicensedb": [
+            "lgpl-2.1-nokia-qt-1.1",
+            "Nokia Qt LGPL Exception 1.1",
+            "Nokia Qt LGPL Exception v1.1",
+            "nokia-qt-exception-1.1",
             "qt-lgpl-exception-1.1"
         ]
     },
     "rejected": [],
-    "risky": [],
+    "risky": [
+        "Nokia Qt Exception to LGPL 2.1"
+    ],
     "isMajorVersionOnly": true
 }
