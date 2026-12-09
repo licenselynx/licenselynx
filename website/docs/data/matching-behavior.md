@@ -16,12 +16,9 @@ Inputs and merged lookup keys use locale-independent full Unicode lowercase:
 | TypeScript | `String.toLowerCase()` |
 | Go | `cases.Lower(language.Und).String(...)` from `golang.org/x/text` |
 
-This includes expansions (`İ` becomes `i` + combining dot above) and contextual casing (`ΟΣ` becomes `ος`).
-Go's standard `strings.ToLower` does not handle those rules, so Go uses the maintained text package instead.
-Lowercase is not case folding: `ß` does not become `ss`. No accent removal, NFC/NFKC normalization, or internal whitespace collapsing is added.
+`İ` becomes `i` + combining dot above. `ß` stays distinct from `ss`, and accents are preserved.
 
-Shared tests in `fixtures/normalization.json` cover Unicode rules and dataset lookups. Unicode table versions
-can still differ across supported runtimes, particularly Java 8; identical behavior for every Unicode version is not guaranteed.
+We test every alias as written in the dataset across all four libraries. Unicode casing can vary by runtime.
 
 ## Quote Normalization
 
