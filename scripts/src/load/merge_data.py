@@ -76,6 +76,9 @@ def _build_maps_from_dir(data_dir: str) -> tuple[dict, dict]:
 
 def read_data(data_dir: str) -> dict:
     canonical_dict, risky_dict = _build_maps_from_dir(data_dir)
+    overlap = canonical_dict.keys() & risky_dict.keys()
+    if overlap:
+        raise ValueError(f"Normalized keys present in both stable and risky maps: {sorted(overlap)!r}. Assign each key to one scope.")
     data = {"stableMap": canonical_dict, "riskyMap": risky_dict}
     return data
 
@@ -118,9 +121,8 @@ def read_lookup_cases(data_dir: str) -> dict:
         canonical = license_data["canonical"]
         for name in _stable_names(license_data):
             stable_cases[name] = canonical
-        # The public API checks stable before any optional scope.
         for name in license_data.get("risky") or []:
-            risky_cases[name] = stable.get(normalize_license_name(name), canonical)
+            risky_cases[name] = canonical
 
     cases = {"stableMap": stable_cases, "riskyMap": risky_cases}
     for org, org_dir in _org_directories(data_dir):

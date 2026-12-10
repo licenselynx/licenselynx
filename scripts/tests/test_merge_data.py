@@ -447,29 +447,32 @@ def test_merge_rejects_risky_collision_without_overwriting_output(tmp_path):
     assert output.read_text("utf-8") == "existing output"
 
 
-def test_merge_keeps_stable_and_risky_scopes_separate(tmp_path):
-    stable = {"id": "License-A", "src": "spdx"}
-    risky = {"id": "License-B", "src": "spdx"}
-    (tmp_path / "License-A.json").write_text(json.dumps({"canonical": stable, "aliases": {"custom": ["Shared"]}}))
-    (tmp_path / "License-B.json").write_text(json.dumps({"canonical": risky, "aliases": {}, "risky": ["SHARED"]}))
-    result = read_data(str(tmp_path))
-    assert result["stableMap"]["shared"] == stable
-    assert result["riskyMap"]["shared"] == risky
+@pytest.mark.parametrize("risky_id", ["License-A", "License-B"])
+def test_merge_rejects_stable_risky_overlap(tmp_path, risky_id):
+    licenses = {
+        "License-A": {"canonical": {"id": "License-A", "src": "spdx"}, "aliases": {"custom": ["Shared"]}},
+        "License-B": {"canonical": {"id": "License-B", "src": "spdx"}},
+    }
+    licenses[risky_id]["risky"] = ["SHARED"]
+    for license_id, data in licenses.items():
+        (tmp_path / f"{license_id}.json").write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match=r"present in both stable and risky maps: \['shared'\]"):
+        read_data(str(tmp_path))
 
 
-def test_lookup_cases_keep_original_spellings_and_stable_precedence(tmp_path):
+def test_lookup_cases_keep_original_spellings(tmp_path):
     stable = {"id": "License-A", "src": "spdx"}
     risky = {"id": "License-B", "src": "scancode-licensedb"}
     org = {"id": "Org-License", "src": "acme"}
     org_dir = tmp_path / "orgs" / "acme"
     org_dir.mkdir(parents=True)
     (tmp_path / "License-A.json").write_text(json.dumps({"canonical": stable, "aliases": {"custom": ["Shared"]}}))
-    (tmp_path / "License-B.json").write_text(json.dumps({"canonical": risky, "risky": ["SHARED", "Risky Alias"]}))
+    (tmp_path / "License-B.json").write_text(json.dumps({"canonical": risky, "risky": ["Risky Alias"]}))
     (org_dir / "Org-License.json").write_text(json.dumps({"canonical": org, "risky": ["Org Alias"]}))
 
     assert read_lookup_cases(str(tmp_path)) == {
         "stableMap": {"License-A": stable, "License-B": risky, "Shared": stable},
-        "riskyMap": {"SHARED": stable, "Risky Alias": risky},
+        "riskyMap": {"Risky Alias": risky},
         "acme": {"Org-License": org, "Org Alias": org},
     }
 
