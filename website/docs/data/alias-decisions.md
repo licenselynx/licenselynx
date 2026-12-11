@@ -13,9 +13,9 @@ For aliases like `gpl-2.0`, `GPLv2`, `GPL v2`, `GNU General Public License v2`, 
 
 If an automated source maps suffixless aliases to `-or-later`, we keep those aliases out of the `-or-later` files so future auto-updates do not reintroduce them there.
 
-Exceptions kept on the **stable** map as exact matches:
+Exceptions kept on the **stable** map as recognized identifiers:
 
-| Alias (exact) | Resolves to        | Reason                                                  |
+| Alias         | Resolves to        | Reason                                                  |
 |---------------|--------------------|---------------------------------------------------------|
 | `GPL-2.0`     | `GPL-2.0-only`     | Deprecated SPDX ID, explicitly `-only` per SPDX history |
 | `GPL-2.0+`    | `GPL-2.0-or-later` | Deprecated SPDX ID, explicitly `-or-later`              |
@@ -53,3 +53,9 @@ Applies to all GNU license families with `-only` / `-or-later` variants:
 
 PyPI trove classifiers like `License :: OSI Approved :: GNU General Public License v2 (GPLv2)` encode no `-only`/`-or-later` distinction and
 are treated similar to the other aliases, i.e. mapped to `-only` on the risky map.
+
+## Nokia Qt LGPL Exception 1.1
+
+SPDX [deprecated `Nokia-Qt-exception-1.1`](https://spdx.org/licenses/Nokia-Qt-exception-1.1.html) in favor of
+`Qt-LGPL-exception-1.1`. The old SPDX ID and equivalent ScanCode IDs are stable aliases for the replacement.
+`Nokia Qt Exception to LGPL 2.1` stays risky because it specifies the LGPL version but omits the version of the exception.

@@ -5,7 +5,9 @@ on:
       - main
     paths:
       - typescript/**
+      - data/**
       - fixtures/**
+      - scripts/src/load/merge_data.py
       - .github/workflows/typescript.yaml
       - codecov.yml
   pull_request:
@@ -13,7 +15,9 @@ on:
       - main
     paths:
       - typescript/**
+      - data/**
       - fixtures/**
+      - scripts/src/load/merge_data.py
       - .github/workflows/typescript.yaml
       - codecov.yml
   workflow_dispatch:

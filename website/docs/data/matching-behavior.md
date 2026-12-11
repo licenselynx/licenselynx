@@ -2,6 +2,24 @@
 
 This page describes what happens to a license string before and during lookup.
 
+Matching is case-insensitive by default: `Expat`, `expat`, and `eXpAt` all return canonical ID `MIT`.
+Canonical identifiers and sources retain their original casing; risky and organization lookups remain opt-in.
+
+## Unicode Lowercase
+
+Inputs and merged lookup keys use locale-independent full Unicode lowercase:
+
+| Implementation | Lowercase operation |
+|----------------|---------------------|
+| Data merger / Python | `str.lower()` |
+| Java | `String.toLowerCase(Locale.ROOT)` |
+| TypeScript | `String.toLowerCase()` |
+| Go | `cases.Lower(language.Und).String(...)` from `golang.org/x/text` |
+
+`İ` becomes `i` + combining dot above. `ß` stays distinct from `ss`, and accents are preserved.
+
+We test every alias as written in the dataset across all four libraries. Unicode casing can vary by runtime.
+
 ## Quote Normalization
 
 Before lookup, LicenseLynx normalizes recognized Unicode quote characters to the ASCII single quote `'`.
@@ -18,15 +36,24 @@ Examples:
 Lookup happens in this order:
 
 1. Normalize quote characters.
-2. Search the stable map.
-3. If `risky` is enabled, search the risky map.
-4. If `org` is provided, search the organization-specific map.
+2. Trim surrounding whitespace.
+3. Apply locale-independent Unicode lowercase.
+4. Search the stable map.
+5. If no match was found and `risky` is enabled, search the risky map.
+6. If no match was found and `org` is provided, search that organization's map.
 
 See [Risky Mappings](risky-mappings.md) for the meaning of the risky map.
 
+## Generated Data and Compatibility
+
+Merged lookup keys are normalized and deduplicated within each map; conflicting targets cause merging to fail.
+Source files, canonical values, and top-level names such as `stableMap` remain unchanged.
+Direct JSON consumers must normalize input too. Code and mapping data must be updated together;
+older clients expecting original-case keys must use a compatible versioned dataset or be updated.
+
 ## Recognized Quote Characters
 
-All three libraries normalize the same set of characters:
+All four libraries and the data merger normalize the same set of characters:
 
 ```python
 quote_characters = [

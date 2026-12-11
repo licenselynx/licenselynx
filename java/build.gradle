@@ -64,8 +64,6 @@ project.gradle.taskGraph.whenReady { taskGraph ->
  */
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.14.4'
-    testImplementation 'org.mockito:mockito-core:3.+'
-    testImplementation 'org.mockito:mockito-junit-jupiter:3.+'
     testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.14.4'
     testImplementation 'com.google.code.gson:gson:2.11.0'
 
@@ -81,6 +79,7 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    exclude '**/AllMappingsTest.class'
 }
 
 sourceSets {
@@ -154,6 +153,26 @@ sourceSets.main.resources.srcDir(tasks.createVersionFile.temporaryDir)
 /*
  * - - - -  TESTS  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  */
+def lookupCases = layout.buildDirectory.file('lookup_cases.json')
+def generateLookupCases = tasks.register('generateLookupCases', Exec) {
+    def merger = file('../scripts/src/load/merge_data.py')
+    inputs.file(merger)
+    inputs.dir(file('../data'))
+    outputs.file(lookupCases)
+    commandLine 'python3', merger, '--lookup-cases', lookupCases.get().asFile
+}
+
+tasks.register('testJar', Test) {
+    dependsOn tasks.named('jar'), tasks.named('testClasses'), generateLookupCases
+    useJUnitPlatform()
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = files(tasks.named('jar').flatMap { it.archiveFile }) +
+        sourceSets.test.output + configurations.testRuntimeClasspath
+    include '**/AllMappingsTest.class'
+    inputs.file(lookupCases)
+    systemProperty 'licenselynx.test.lookupCases', lookupCases.get().asFile.absolutePath
+}
+
 tasks.named('jacocoTestReport').configure {
     it.dependsOn tasks.named('test')
     reports {
@@ -163,7 +182,10 @@ tasks.named('jacocoTestReport').configure {
     }
 }
 tasks.named('check').configure { t ->
-    t.dependsOn tasks.named('jacocoTestReport')
+    t.dependsOn tasks.named('jacocoTestReport'), tasks.named('testJar')
+}
+tasks.named('publish').configure {
+    dependsOn tasks.named('testJar')
 }
 
 

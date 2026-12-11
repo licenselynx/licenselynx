@@ -5,7 +5,9 @@ on:
       - main
     paths:
       - python/**
+      - data/**
       - fixtures/**
+      - scripts/src/load/merge_data.py
       - .github/workflows/python.yaml
       - codecov.yml
   pull_request:
@@ -13,7 +15,9 @@ on:
       - main
     paths:
       - python/**
+      - data/**
       - fixtures/**
+      - scripts/src/load/merge_data.py
       - .github/workflows/python.yaml
       - codecov.yml
   workflow_dispatch:
@@ -37,12 +41,9 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-          cache: poetry
-          cache-dependency-path: python/poetry.lock
-      - name: Set Poetry environment
-        run: |
-          cd python
-          poetry env use ${{ matrix.python-version }}
+      - name: Create virtual environment
+        working-directory: python
+        run: python -m venv .venv
       - name: Install dependencies
         run: |
           cd python
@@ -91,12 +92,9 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-          cache: poetry
-          cache-dependency-path: python/poetry.lock
-      - name: Set Poetry environment
-        run: |
-          cd python
-          poetry env use ${{ matrix.python-version }}
+      - name: Create virtual environment
+        working-directory: python
+        run: python -m venv .venv
       - name: Build package with real data
         run: |
           mkdir -p python/licenselynx/resources
@@ -105,7 +103,7 @@ jobs:
           poetry check --lock
           poetry install --no-root
           poetry build
-          poetry run python -m pip install --no-deps dist/*.whl
+          poetry run python -m pip install --force-reinstall --no-deps dist/*.whl
       - name: Run smoke tests against installed package
         run: |
           cd python

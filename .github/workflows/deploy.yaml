@@ -68,14 +68,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Go
+      - name: Setup Go for generation
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.25'
+          # Keep generation aligned with .github/workflows/go.yaml.
+          go-version: '1.27.3'
       - name: Generate merged data
         run: |
           mkdir -p _support
           python3 scripts/src/load/merge_data.py -o ./_support/merged_data.build.json
+          python3 scripts/src/load/merge_data.py --lookup-cases ./_support/lookup_cases.json
       - name: Regenerate Go sources
         run: go generate ./go/...
       - name: Verify generated files are committed
@@ -85,6 +87,10 @@ jobs:
             git status --short --untracked-files=all -- go
             exit 1
           fi
+      - name: Setup Go for compatibility checks
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.25.14'
       - name: Run go vet
         run: go vet ./go/...
       - name: Run golangci-lint
@@ -93,7 +99,7 @@ jobs:
           version: v2.12.2
           args: ./go/...
       - name: Run tests
-        run: go test ./go/...
+        run: go test -tags=integration ./go/...
 
   test-and-lint-typescript:
     runs-on: ubuntu-latest
@@ -156,6 +162,13 @@ jobs:
           python3 scripts/src/load/merge_data.py -o ./python/licenselynx/resources/merged_data.json
           cd python
           poetry build
+      - name: Test built wheel
+        run: |
+          cd python
+          TMPDIR=$(mktemp -d)
+          export TMPDIR
+          poetry run python -m pip install --force-reinstall --no-deps dist/*.whl
+          poetry run python -I -m pytest --import-mode=importlib tests/test_smoke_installed.py -v
       - name: Publish package to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
