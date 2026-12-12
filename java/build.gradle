@@ -22,6 +22,7 @@ repositories {
 }
 
 import org.gradle.internal.jvm.Jvm
+import org.licenselynx.build.DiscoverPythonTask
 
 
 /*
@@ -153,17 +154,25 @@ sourceSets.main.resources.srcDir(tasks.createVersionFile.temporaryDir)
 /*
  * - - - -  TESTS  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  */
+
+def checkPython = tasks.named('checkPython', DiscoverPythonTask)
+def pythonCommand = checkPython.flatMap { it.pythonCommand }
 def lookupCases = layout.buildDirectory.file('lookup_cases.json')
 def generateLookupCases = tasks.register('generateLookupCases', Exec) {
+    dependsOn checkPython
+    onlyIf('A compatible Python interpreter is available') { !pythonCommand.get().isEmpty() }
     def merger = file('../scripts/src/load/merge_data.py')
     inputs.file(merger)
     inputs.dir(file('../data'))
     outputs.file(lookupCases)
-    commandLine 'python3', merger, '--lookup-cases', lookupCases.get().asFile
+    doFirst {
+        commandLine(pythonCommand.get() + [merger, '--lookup-cases', lookupCases.get().asFile])
+    }
 }
 
 tasks.register('testJar', Test) {
     dependsOn tasks.named('jar'), tasks.named('testClasses'), generateLookupCases
+    onlyIf('A compatible Python interpreter is available') { !pythonCommand.get().isEmpty() }
     useJUnitPlatform()
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = files(tasks.named('jar').flatMap { it.archiveFile }) +
