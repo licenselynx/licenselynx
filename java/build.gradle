@@ -342,6 +342,10 @@ publishing {
                         name = 'Leo Reinmann'
                         email = 'leo.reinmann@siemens.com'
                     }
+                    developer {
+                        name = 'Thomas Jensen'
+                        email = 'jensenthomas@siemens.com'
+                    }
                 }
                 final String ga = 'licenselynx/licenselynx.git'
                 scm {
