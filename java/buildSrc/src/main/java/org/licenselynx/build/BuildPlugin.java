@@ -27,6 +27,8 @@ public class BuildPlugin
     {
         final Project project = pRootProject.getRootProject();
 
+        project.getTasks().register("checkPython", DiscoverPythonTask.class);
+
         final TaskProvider<EnsureDataTask> ensureDataTaskProvider = project.getTasks().register("checkAndDownloadJson",
             EnsureDataTask.class);
         ensureDataTaskProvider.configure(t -> {
