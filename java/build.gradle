@@ -73,8 +73,8 @@ dependencies {
 
     implementation 'org.slf4j:slf4j-api:2.0.20'
 
-    compileOnly group: 'net.jcip', name: 'jcip-annotations', version: '1.0'
-    compileOnly group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.2'
+    compileOnly 'net.jcip:jcip-annotations:1.0'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 }
 
 
@@ -154,7 +154,6 @@ sourceSets.main.resources.srcDir(tasks.createVersionFile.temporaryDir)
 /*
  * - - - -  TESTS  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  */
-
 def checkPython = tasks.named('checkPython', DiscoverPythonTask)
 def pythonCommand = checkPython.flatMap { it.pythonCommand }
 def lookupCases = layout.buildDirectory.file('lookup_cases.json')
@@ -206,7 +205,7 @@ tasks.named('jar').configure {
         from '../LICENSE'
     }
     manifest {
-        attributes = [
+        attributes.putAll([
             'Manifest-Version'           : '1.0',
             'Specification-Title'        : rootProject.name,
             'Specification-Vendor'       : 'The LicenseLynx OSS Project',
@@ -223,7 +222,7 @@ tasks.named('jar').configure {
             'Built-By'                   : System.getProperty('user.name'),
             'Build-Jdk'                  : Jvm.current().toString(),
             'Build-Clean'                : rootProject.ext.gitCleanBuild
-        ]
+        ])
     }
     doFirst {
         manifest {
@@ -307,7 +306,7 @@ project.extensions.findByName('checkstyle').sourceSets.each { SourceSet s ->
 
 dependencies {
     checkstyle "com.puppycrawl.tools:checkstyle:${project.extensions.checkstyle.toolVersion}"
-    checkstyle group: 'com.github.sevntu-checkstyle', name: 'sevntu-checks', version: '1.37.0'
+    checkstyle 'com.github.sevntu-checkstyle:sevntu-checks:1.37.0'
 }
 
 

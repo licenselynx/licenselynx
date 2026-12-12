@@ -15,7 +15,7 @@ repositories {
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(8))
+        languageVersion.set(JavaLanguageVersion.of(17))
     }
 }
 
@@ -30,8 +30,8 @@ idea.module {
     downloadJavadoc = true
 }
 idea.project {
-    jdkName = JavaVersion.VERSION_1_8
-    languageLevel = JavaVersion.VERSION_1_8
+    jdkName = JavaVersion.VERSION_17
+    languageLevel = JavaVersion.VERSION_17
 }
 
 
