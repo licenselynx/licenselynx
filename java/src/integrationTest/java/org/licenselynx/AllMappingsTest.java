@@ -5,9 +5,9 @@
 package org.licenselynx;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.Map;
 
 import com.google.gson.JsonElement;
@@ -22,15 +22,18 @@ import org.junit.jupiter.api.Test;
  */
 public class AllMappingsTest
 {
+    private static final String FIXTURE_FILENAME = "lookup_cases.json";
+
+
+
     @Test
-    public void mapsEverySourceEntry() throws IOException
+    public void mapsEverySourceEntry()
+        throws IOException
     {
         Assertions.assertTrue(LicenseLynx.class.getProtectionDomain().getCodeSource().getLocation()
             .getPath().endsWith(".jar"), "Expected the built JAR, not project classes");
-        String content = new String(Files.readAllBytes(Paths.get(System.getProperty("licenselynx.test.lookupCases"))),
-            StandardCharsets.UTF_8);
-        JsonObject cases = JsonParser.parseString(content).getAsJsonObject();
-        Assertions.assertTrue(cases.getAsJsonObject("stableMap").size() > 0);
+        JsonObject cases = loadFixture();
+        Assertions.assertFalse(cases.getAsJsonObject("stableMap").isEmpty());
 
         for (Map.Entry<String, JsonElement> scope : cases.entrySet()) {
             boolean risky = "riskyMap".equals(scope.getKey());
@@ -46,6 +49,18 @@ public class AllMappingsTest
                 Assertions.assertEquals(expected.get("src").getAsString(),
                     result.getCanonicalSource().getValue(), message);
             }
+        }
+    }
+
+
+
+    private static JsonObject loadFixture()
+        throws IOException
+    {
+        InputStream fixture = AllMappingsTest.class.getResourceAsStream("/" + FIXTURE_FILENAME);
+        Assertions.assertNotNull(fixture, "Expected " + FIXTURE_FILENAME + " on the integration test classpath");
+        try (InputStreamReader reader = new InputStreamReader(fixture, StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
         }
     }
 }

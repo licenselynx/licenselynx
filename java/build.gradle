@@ -67,23 +67,9 @@ project.gradle.taskGraph.whenReady { taskGraph ->
  * - - - -  DEPENDENCIES  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  */
 dependencies {
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
-    testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.14.5'
-    testImplementation 'com.google.code.gson:gson:2.11.0'
-
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testRuntimeOnly 'org.slf4j:slf4j-simple:2.0.20'
-
-    implementation 'org.slf4j:slf4j-api:2.0.20'
-
     compileOnly 'net.jcip:jcip-annotations:1.0'
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
-}
-
-
-tasks.named('test') {
-    useJUnitPlatform()
-    exclude '**/AllMappingsTest.class'
+    implementation 'org.slf4j:slf4j-api:2.0.20'
 }
 
 sourceSets {
@@ -157,46 +143,74 @@ sourceSets.main.resources.srcDir(tasks.createVersionFile.temporaryDir)
 /*
  * - - - -  TESTS  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  */
-def checkPython = tasks.named('checkPython', DiscoverPythonTask)
-def pythonCommand = checkPython.flatMap { it.pythonCommand }
-def lookupCases = layout.buildDirectory.file('lookup_cases.json')
+testing {
+    suites {
+        test {
+            useJUnitJupiter('5.14.5')
+            dependencies {
+                implementation 'com.google.code.gson:gson:2.11.0'
+                runtimeOnly 'org.slf4j:slf4j-simple:2.0.20'
+            }
+            targets {
+                configureEach {
+                    testTask.configure {
+                        jvmArgs('-Xshare:off')
+                    }
+                }
+            }
+        }
+
+        integrationTest(JvmTestSuite) {
+            useJUnitJupiter('5.14.5')
+            dependencies {
+                compileOnly project()
+                implementation 'com.google.code.gson:gson:2.11.0'
+                runtimeOnly files(tasks.named('jar').flatMap { it.archiveFile })   // licenselynx.jar
+                runtimeOnly files(configurations.runtimeClasspath)   // the production dependencies of the JAR
+            }
+            targets {
+                configureEach {
+                    testTask.configure {
+                        shouldRunAfter(tasks.test)
+                        jvmArgs('-Xshare:off')
+                    }
+                }
+            }
+        }
+    }
+}
+
 def generateLookupCases = tasks.register('generateLookupCases', Exec) {
+    description = 'Generate lookup_cases.json integration test fixture'
+    def checkPython = tasks.named('checkPython', DiscoverPythonTask)
+    def pythonCommand = checkPython.flatMap { it.pythonCommand }
     dependsOn checkPython
     onlyIf('A compatible Python interpreter is available') { !pythonCommand.get().isEmpty() }
     def merger = file('../scripts/src/load/merge_data.py')
     inputs.file(merger)
     inputs.dir(file('../data'))
+    def lookupCases = layout.buildDirectory.file('lookup_cases.json')
     outputs.file(lookupCases)
     doFirst {
         commandLine(pythonCommand.get() + [merger, '--lookup-cases', lookupCases.get().asFile])
     }
 }
 
-tasks.register('testJar', Test) {
-    dependsOn tasks.named('jar'), tasks.named('testClasses'), generateLookupCases
-    onlyIf('A compatible Python interpreter is available') { !pythonCommand.get().isEmpty() }
-    useJUnitPlatform()
-    testClassesDirs = sourceSets.test.output.classesDirs
-    classpath = files(tasks.named('jar').flatMap { it.archiveFile }) +
-        sourceSets.test.output + configurations.testRuntimeClasspath
-    include '**/AllMappingsTest.class'
-    inputs.file(lookupCases)
-    systemProperty 'licenselynx.test.lookupCases', lookupCases.get().asFile.absolutePath
+tasks.named('processIntegrationTestResources') {
+    from(generateLookupCases)
 }
 
 tasks.named('jacocoTestReport').configure {
-    it.dependsOn tasks.named('test')
+    it.dependsOn tasks.named('test'), tasks.named('integrationTest')
     reports {
         html.required = true
         xml.required = true
         csv.required = false
     }
 }
+
 tasks.named('check').configure { t ->
-    t.dependsOn tasks.named('jacocoTestReport'), tasks.named('testJar')
-}
-tasks.named('publish').configure {
-    dependsOn tasks.named('testJar')
+    t.dependsOn tasks.named('jacocoTestReport'), tasks.named('integrationTest')
 }
 
 
@@ -316,8 +330,6 @@ dependencies {
 /*
  * - - - -  PUBLISHING  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  */
-
-
 publishing {
     repositories {
         maven {
@@ -365,8 +377,6 @@ publishing {
 /*
  * - - - -  JRELEASER  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  */
-
-
 jreleaser {
     gitRootSearch = true
     project {
