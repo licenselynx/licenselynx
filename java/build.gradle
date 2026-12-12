@@ -10,7 +10,6 @@ plugins {
     id 'idea'
     id 'checkstyle'
     id 'maven-publish'
-    id 'org.ajoberstar.grgit' version '4.1.1'
     id 'org.barfuin.gradle.jacocolog' version '3.1.0'
     id 'org.barfuin.gradle.taskinfo' version '2.2.0'
     id 'org.jreleaser' version '1.24.0'
@@ -30,23 +29,27 @@ import org.licenselynx.build.DiscoverPythonTask
  */
 ext {
     buildTimestamp = new Date()
-    grgit.open(currentDir: project.rootDir).withCloseable { gitRepo ->
-        gitVersion = grgit.describe {
-            tags = true
-            match = ['v*']
-            always = true
-        }
-        gitHash = gitRepo.head().id
-        gitCleanBuild = gitRepo.status().isClean()
-        if (gitVersion.startsWith('v')) {
-            gitVersion = gitVersion.substring('v'.length())
-        }
-        if (!gitCleanBuild) {
-            gitVersion += '-dirty'
-        }
-    }
     website = 'https://licenselynx.org/'
     codeRepo = 'https://github.com/licenselynx/licenselynx'
+
+    gitHash = providers.exec {
+        workingDir rootDir
+        commandLine 'git', 'rev-parse', 'HEAD'
+    }.standardOutput.asText.get().trim()
+
+    gitCleanBuild = providers.exec {
+        workingDir rootDir
+        commandLine 'git', 'status', '--porcelain', '--untracked-files=all'
+    }.standardOutput.asText.get().trim().isEmpty()
+
+    gitVersion = providers.exec {
+        workingDir rootDir
+        commandLine 'git', 'describe', '--tags', '--match=v*', '--always'
+    }.standardOutput.asText.get().trim().replaceFirst('^v', '')
+
+    if (!gitCleanBuild) {
+        gitVersion += '-dirty'
+    }
 }
 
 group = 'org.licenselynx'
