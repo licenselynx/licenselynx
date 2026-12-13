@@ -1,4 +1,4 @@
-/**
+/*
  * SPDX-FileCopyrightText: Copyright 2025 Siemens AG
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -15,6 +15,9 @@ import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.api.tasks.TaskProvider;
 
 
+/**
+ * The buildSrc plugin providing more complex tasks to the LicenseLynx build.
+ */
 public class BuildPlugin
     implements Plugin<Project>
 {

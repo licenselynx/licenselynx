@@ -1,4 +1,4 @@
-/**
+/*
  * SPDX-FileCopyrightText: Copyright 2025 Siemens AG
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -30,6 +30,9 @@ import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
 
 
+/**
+ * Ensure that the mapping data is present, download it if not.
+ */
 @CacheableTask
 public class EnsureDataTask
     extends DefaultTask
@@ -120,6 +123,7 @@ public class EnsureDataTask
 
     private void downloadMissingDataFile()
     {
+        final int downloadBufferBytes = 16384;
         final File outputFile = jsonOutputFile.get().getAsFile();
         final String simpleName = outputFile.getName();
 
@@ -128,9 +132,9 @@ public class EnsureDataTask
         try (
             FileOutputStream fos = new FileOutputStream(outputFile);
             BufferedOutputStream bos = new BufferedOutputStream(fos);
-            InputStream inputStream = new URL(jsonDownloadUrl.get()).openStream())
-        {
-            byte[] buffer = new byte[16384];
+            InputStream inputStream = new URL(jsonDownloadUrl.get()).openStream()
+        ) {
+            byte[] buffer = new byte[downloadBufferBytes];
             int bytesRead;
             while ((bytesRead = inputStream.read(buffer)) != -1) {
                 bos.write(buffer, 0, bytesRead);

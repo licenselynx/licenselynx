@@ -4,7 +4,6 @@
  */
 
 plugins {
-    id 'java'
     id 'java-library'
     id 'jacoco'
     id 'idea'
@@ -309,21 +308,24 @@ tasks.named('javadoc').configure {
  * - - - -  CHECKSTYLE  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  */
 checkstyle {
-    toolVersion = '8.27'
+    toolVersion = '12.3.1'
     showViolations = true
     ignoreFailures = false
 }
-tasks.register('checkstyle')
+
+tasks.register('checkstyle').configure {
+    description = 'Runs all Checkstyle tasks'
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    dependsOn tasks.withType(Checkstyle)
+}
+
 project.extensions.findByName('checkstyle').sourceSets.each { SourceSet s ->
     Checkstyle task = (Checkstyle) tasks.findByName(s.getTaskName('checkstyle', null))
     task.setSource(s.allSource)
-    tasks.named('checkstyle').configure { it.dependsOn(task) }
     getLogger().info('Reconfigured task \'' + task.name + '\' to include all files in sourceSet \'' + s.name + '\'')
-}
-
-dependencies {
-    checkstyle "com.puppycrawl.tools:checkstyle:${project.extensions.checkstyle.toolVersion}"
-    checkstyle 'com.github.sevntu-checkstyle:sevntu-checks:1.37.0'
+    task.javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    })
 }
 
 

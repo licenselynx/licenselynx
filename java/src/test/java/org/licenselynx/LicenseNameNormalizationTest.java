@@ -59,23 +59,30 @@ public class LicenseNameNormalizationTest
         List<DynamicTest> tests = new ArrayList<>();
         for (JsonElement element : loadSpec().getAsJsonArray("mappingCases"))
         {
-            JsonObject testCase = element.getAsJsonObject();
+            final JsonObject testCase = element.getAsJsonObject();
             String input = testCase.get("input").getAsString();
             boolean risky = testCase.has("risky") && testCase.get("risky").getAsBoolean();
             Organization org = testCase.has("org") ? Organization.fromValue(testCase.get("org").getAsString()) : null;
             tests.add(DynamicTest.dynamicTest(testCase.get("name").getAsString(), () -> {
                 LicenseObject result = LicenseLynx.map(input, risky, org);
-                if (testCase.get("id").isJsonNull()) {
-                    Assertions.assertNull(result);
-                }
-                else {
-                    Assertions.assertNotNull(result);
-                    Assertions.assertEquals(testCase.get("id").getAsString(), result.getId());
-                    Assertions.assertEquals(testCase.get("src").getAsString(), result.getCanonicalSource().getValue());
-                }
+                assertMapping(testCase, result);
             }));
         }
         return tests;
+    }
+
+
+
+    private static void assertMapping(final JsonObject pTestCase, final LicenseObject pResult)
+    {
+        if (pTestCase.get("id").isJsonNull()) {
+            Assertions.assertNull(pResult);
+        }
+        else {
+            Assertions.assertNotNull(pResult);
+            Assertions.assertEquals(pTestCase.get("id").getAsString(), pResult.getId());
+            Assertions.assertEquals(pTestCase.get("src").getAsString(), pResult.getCanonicalSource().getValue());
+        }
     }
 
 
