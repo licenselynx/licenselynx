@@ -263,8 +263,6 @@ javadocJar {
 /*
  * - - - -  JAVADOC  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  */
-
-
 tasks.named('javadoc').configure {
     title = project.name + " v${project.version}"
     options.locale = 'en'
@@ -301,9 +299,11 @@ checkstyle {
     showViolations = true
     ignoreFailures = false
 }
+tasks.register('checkstyle')
 project.extensions.findByName('checkstyle').sourceSets.each { SourceSet s ->
     Checkstyle task = (Checkstyle) tasks.findByName(s.getTaskName('checkstyle', null))
     task.setSource(s.allSource)
+    tasks.named('checkstyle').configure { it.dependsOn(task) }
     getLogger().info('Reconfigured task \'' + task.name + '\' to include all files in sourceSet \'' + s.name + '\'')
 }
 
