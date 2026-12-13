@@ -1,4 +1,4 @@
-/**
+/*
  * SPDX-FileCopyrightText: Copyright 2025 Siemens AG
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -37,6 +37,9 @@ import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
 
 
+/**
+ * Generates Java classes with hard-coded mappings according to the JSON data.
+ */
 @CacheableTask
 public class CodeGeneratorTask
     extends DefaultTask
@@ -57,6 +60,9 @@ public class CodeGeneratorTask
 
 
 
+    /**
+     * Something went wrong dealing with the mappings.
+     */
     private static class LynxMappingException
         extends Exception
     {
@@ -68,6 +74,9 @@ public class CodeGeneratorTask
 
 
 
+    /**
+     * A functional interface that can throw an exception.
+     */
     private interface LynxWriter
     {
         void accept(PrintWriter pWriter)
@@ -348,15 +357,15 @@ public class CodeGeneratorTask
 
 
 
-    private void writeOutputFile(@Nonnull final File pOutputFile, LynxWriter pWritingFunc)
+    private void writeOutputFile(@Nonnull final File pOutputFile, final LynxWriter pWritingFunc)
         throws LynxMappingException
     {
         try (
             FileOutputStream fos = new FileOutputStream(pOutputFile);
             BufferedOutputStream bos = new BufferedOutputStream(fos);
             OutputStreamWriter osw = new OutputStreamWriter(bos, StandardCharsets.UTF_8);
-            PrintWriter writer = new PrintWriter(osw))
-        {
+            PrintWriter writer = new PrintWriter(osw)
+        ) {
             pWritingFunc.accept(writer);
         }
         catch (IOException e) {
@@ -366,13 +375,13 @@ public class CodeGeneratorTask
 
 
 
-    private String escapeJava(String value)
+    private String escapeJava(final String pValue)
         throws LynxMappingException
     {
-        if (value == null) {
+        if (pValue == null) {
             throw new LynxMappingException();
         }
-        return value
+        return pValue
             .replace("\\", "\\\\")
             .replace("\"", "\\\"")
             .replace("\r", "\\r")

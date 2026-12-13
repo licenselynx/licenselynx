@@ -1,4 +1,4 @@
-/**
+/*
  * SPDX-FileCopyrightText: Copyright 2025 Siemens AG
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -6,6 +6,7 @@
 plugins {
     id 'java-gradle-plugin'
     id 'idea'
+    id 'checkstyle'
 }
 
 repositories {
@@ -42,4 +43,18 @@ gradlePlugin {
             implementationClass = 'org.licenselynx.build.BuildPlugin'
         }
     }
+}
+
+checkstyle {
+    toolVersion = '12.3.1'
+    showViolations = true
+    ignoreFailures = false
+    configDirectory.set(layout.projectDirectory.dir('../config/checkstyle'))
+}
+
+project.extensions.findByName('checkstyle').sourceSets.each { SourceSet s ->
+    Checkstyle task = (Checkstyle) tasks.findByName(s.getTaskName('checkstyle', null))
+    task.setSource(s.allSource)
+    getLogger().info('Reconfigured task \'' + task.name + '\' to include all files in sourceSet \'' + s.name + '\'')
+    tasks.named('jar').configure { it.dependsOn(task) }
 }

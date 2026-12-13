@@ -1,5 +1,5 @@
-/**
- * SPDX-FileCopyrightText: Copyright 2026 Siemens AG
+/*
+ * SPDX-FileCopyrightText: Copyright 2025 Siemens AG
  * SPDX-License-Identifier: BSD-3-Clause
  */
 package org.licenselynx.build;
@@ -112,7 +112,8 @@ public class DiscoverPythonTask
                 .redirectOutput(probeOutput)
                 .start();
 
-            if (process.waitFor(5, TimeUnit.SECONDS) && process.exitValue() == 0) {
+            final long waitInterval = 5L;
+            if (process.waitFor(waitInterval, TimeUnit.SECONDS) && process.exitValue() == 0) {
                 Matcher version = VERSION_OUTPUT.matcher(
                     Files.readString(probeOutput.toPath(), StandardCharsets.UTF_8));
                 if (version.find() && isSupportedVersion(version.group(2))) {
@@ -164,6 +165,8 @@ public class DiscoverPythonTask
 
     /**
      * Reads the command from the task output, or an empty list when no supported Python was found.
+     *
+     * @return a Provider for the Python command that will work in this environment
      */
     @Nonnull
     @Internal
