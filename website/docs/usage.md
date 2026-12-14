@@ -8,7 +8,7 @@ Matching normalizes quotes, trims whitespace, and applies locale-independent Uni
 `Expat`, `expat`, and `eXpAt` all resolve to `MIT`, preserving canonical `id` and `src` casing.
 
 If no match is found, Python returns `None`, Java returns `null`, and TypeScript rejects the `Promise`.
-For Unicode details and lookup order, see [Matching Behavior](data/matching-behavior.md).
+For normalization examples and lookup order, see [Matching Behavior](data/matching-behavior.md).
 
 ## Python
 
@@ -134,3 +134,5 @@ All languages support an optional `org` parameter for looking up organization-sp
 The full license mapping is also available as a JSON file at [`/json/latest/mapping.json`](https://licenselynx.org/json/latest/mapping.json).
 Its lookup keys are normalized lowercase strings; direct JSON consumers must normalize input before indexing a map.
 See the [Data Specification](data/data-specification.md) for the format.
+
+Library release versions do not guarantee compatibility for this file. See [Data Updates](contributing/releases.md#data-updates).
