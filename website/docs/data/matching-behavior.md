@@ -5,21 +5,6 @@ This page describes what happens to a license string before and during lookup.
 Matching is case-insensitive by default: `Expat`, `expat`, and `eXpAt` all return canonical ID `MIT`.
 Canonical identifiers and sources retain their original casing; risky and organization lookups remain opt-in.
 
-## Unicode Lowercase
-
-Inputs and merged lookup keys use locale-independent full Unicode lowercase:
-
-| Implementation | Lowercase operation |
-|----------------|---------------------|
-| Data merger / Python | `str.lower()` |
-| Java | `String.toLowerCase(Locale.ROOT)` |
-| TypeScript | `String.toLowerCase()` |
-| Go | `cases.Lower(language.Und).String(...)` from `golang.org/x/text` |
-
-`İ` becomes `i` + combining dot above. `ß` stays distinct from `ss`, and accents are preserved.
-
-We test every alias as written in the dataset across all four libraries. Unicode casing can vary by runtime.
-
 ## Quote Normalization
 
 Before lookup, LicenseLynx normalizes recognized Unicode quote characters to the ASCII single quote `'`.
