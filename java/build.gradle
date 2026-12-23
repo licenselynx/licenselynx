@@ -188,10 +188,10 @@ def generateLookupCases = tasks.register('generateLookupCases', Exec) {
     def merger = file('../scripts/src/load/merge_data.py')
     inputs.file(merger)
     inputs.dir(file('../data'))
-    def lookupCases = layout.buildDirectory.file('lookup_cases.json')
+    def lookupCases = new File(temporaryDir, 'lookup_cases.json')
     outputs.file(lookupCases)
     doFirst {
-        commandLine(pythonCommand.get() + [merger, '--lookup-cases', lookupCases.get().asFile])
+        commandLine(pythonCommand.get() + [merger, '--lookup-cases', lookupCases])
     }
 }
 
