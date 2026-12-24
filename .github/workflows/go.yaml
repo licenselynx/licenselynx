@@ -63,7 +63,6 @@ jobs:
       fail-fast: false  # we still want tests to run if vet fails, and we want all versions to run even if one fails
       matrix:
         go-version:
-          - '1.25'
           - '1.26'
           - '1.27.3'
     steps:
@@ -107,7 +106,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.25'
+          go-version: '1.26.12'
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
