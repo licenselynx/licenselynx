@@ -38,7 +38,7 @@ npm install @licenselynx/licenselynx
 
 ## Go
 
-Requires `go 1.25` or higher.
+Requires `go 1.26` or higher.
 
 ```shell
 go get github.com/licenselynx/licenselynx/v2
